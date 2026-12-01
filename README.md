@@ -12,7 +12,6 @@
   <a href="HF_URL"><img src="https://img.shields.io/badge/🤗-Weights-ffcc00"></a>
   <a href="https://github.com/brownvc/R3GAN2/tree/optimized"><img src="https://img.shields.io/badge/branch-optimized-2ea44f"></a>
 </p>
-<p align="center"><img src="assets/fid_vs_params.png" width="640"></p>
 
 ## Branches: `main` vs `optimized`
 
