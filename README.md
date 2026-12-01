@@ -1,12 +1,12 @@
 > **Didactic Branch:** You are viewing the pure-PyTorch didactic reference branch). For fast multi-GPU training, switch to [`optimized`](https://github.com/brownvc/R3GAN2/tree/optimized).
 
-<h1 align="center">Magnitude-preserving Discriminators Enable Efficient GANs</h1>
+<h1 align="center">Magnitude-preserving Discriminators Enable Efficient GANs (R3GAN2) </h1>
 
 <h3 align="center">Official PyTorch Implementation · NeurIPS 2026</h3>
 
-<h3 align="center">
+<h4 align="center">
   Nick Yiwen Huang, Jackson Woodleigh<sup>*</sup>, Aaron Gokaslan<sup>*†</sup>, Xinjie Yi<sup>‡</sup>, James Tompkin
-</h3>
+</h4>
 
 <p align="center">
   <i>Brown University &emsp; <sup>†</sup>Modal &emsp; <sup>‡</sup>Independent &emsp; <sup>*</sup>Equal contribution</i>
