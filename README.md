@@ -15,12 +15,12 @@ R3GAN2 identifies unbounded discriminator activation magnitude growth as a core 
 
 ## Branches: `main` vs `optimized`
 
-This repository provides two interchangeable implementations of the same model and training recipe:
+This repository provides two interchangeable implementations of the same model and training recipe—a **didactic** pure-PyTorch reference on `main` (written for readability and directly following the paper) and a high-throughput backend on `optimized` for full-scale training:
 
-| | [`main`](https://github.com/brownvc/R3GAN2/tree/main) (Reference) | [`optimized`](https://github.com/brownvc/R3GAN2/tree/optimized) (High-Throughput) |
+| | [`main`](https://github.com/brownvc/R3GAN2/tree/main) (Didactic Reference) | [`optimized`](https://github.com/brownvc/R3GAN2/tree/optimized) (High-Throughput) |
 | --- | --- | --- |
-| **Best for** | Reading the method, ablations, inference, general GPUs | Full-scale training |
-| **Backend** | Standard PyTorch + autograd $R_1$ | Explicit BF16/FP32 mixed precision, explicit discriminator VJP, custom CUDA/CUTLASS kernels |
+| **Best for** | Understanding the method, modifying layers, ablations, inference | Full-scale training |
+| **Backend** | Clean PyTorch + autograd $R_1$ | Explicit BF16/FP32 mixed precision, explicit discriminator VJP, custom CUDA/CUTLASS kernels |
 | **GPU support** | Any PyTorch CUDA GPU | NVIDIA `sm80` (A100), `sm86` (A6000), `sm89` (L40S), `sm90` (H100), `sm100` (B200), `sm120` (RTX PRO 6000 Blackwell) |
 | **Training speed** | 1× baseline | **14×–60× faster step** (up to **209× faster $R_1$** on B200) |
 
