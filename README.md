@@ -9,7 +9,9 @@ Brown University · †Modal · ‡Independent (\*Equal contribution)
 
 <!-- ![R3GAN2 samples and Pareto curve](assets/teaser.png) -->
 
-R3GAN2 identifies unbounded discriminator activation magnitude growth as a core bottleneck behind early FID plateaus on diverse datasets like ImageNet-256. Redesigning R3GAN with statistically magnitude-preserving layers eliminates this pathology, unlocks depth scaling, and trains compact **1-NFE** generators **from scratch**—with no pretrained discriminator features and no guidance.
+## Abstract
+
+GANs are appealing because they generate sharp images with a single forward execution. Recent works have stabilized GAN training, but FID may still plateau on diverse datasets like ImageNet-256 even as training remains stable. We identify severe growth of discriminator activation magnitudes as a hidden pathology accompanying this plateau. Our analysis shows that adversarial training permits the discriminator to increase empirical real–fake separation by amplifying already-discriminative responses, without necessarily improving the underlying representation. Motivated by this observation, we redesign R3GAN’s network components to preserve activation magnitudes statistically. Across a roadmap of configurations, we perform diagnostic ablations showing that the gains depend primarily on the discriminator redesign. We train all generators and discriminators from scratch, without pretrained discriminator features. The resulting R3GAN2 models reach FIDs of 2.12 with 17 M parameters, 1.60 with 61 M, and 1.52 with 131 M on class-conditional ImageNet-256. At 1 NFE, this is substantially more efficient than competing diffusion and autoregressive methods, and than prior GAN baselines too (e.g., 10× fewer parameters than StyleGAN-XL for similar FID). We also train directly in pixel space, achieving FIDs of 1.65 on CIFAR-10 and 2.19 on FFHQ 256 × 256, where our generator achieves comparable FID to StyleGAN-XL with fewer than half as many parameters. In sum, identifying and removing this discriminator magnitude pathology yields a new SOTA in FID/parameter efficiency for GANs.
 
 ---
 
@@ -61,11 +63,11 @@ pip install -r <requirements.txt>
 
 ```bash
 git checkout optimized
-export CUTLASS_DIR=/path/to/cutlass   # required for custom CUTLASS kernels
-export R3GAN_KERNEL_CACHE=~/.cache/r3gan/kernels  # optional cache override
+export CUTLASS_DIR=/path/to/cutlass                # required for custom CUTLASS kernels
+export R3GAN_KERNEL_CACHE=~/.cache/r3gan/kernels   # optional cache override
 
 # Recommended: prebuild kernels before multi-GPU training (avoids NCCL timeouts during JIT)
-python R3GAN/kernels/prebuild.py --arch sm100     # sm80 | sm86 | sm89 | sm90 | sm100 | sm120
+python R3GAN/kernels/prebuild.py --arch sm100      # sm80 | sm86 | sm89 | sm90 | sm100 | sm120
 ```
 
 ---
