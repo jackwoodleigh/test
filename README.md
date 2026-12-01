@@ -1,5 +1,5 @@
 # R3GAN2: Magnitude-preserving Discriminators Enable Efficient GANs
-# Official PyTorch implementation of NeurIPS 2026 paper
+**Official PyTorch implementation of NeurIPS 2026 paper**
 
 Nick Yiwen Huang, Jackson Woodleigh\*, Aaron Gokaslan\*†, Xinjie Yi‡, James Tompkin  
 Brown University · †Modal · ‡Independent (\*Equal contribution)
