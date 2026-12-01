@@ -2,10 +2,13 @@
 
 <h1 align="center">R3GAN2: Magnitude-preserving Discriminators Enable Efficient GANs</h1>
 
-<p align="center"><b>Official PyTorch Implementation · NeurIPS 2026</b></p>
+<h3 align="center">Official PyTorch Implementation · NeurIPS 2026</h3>
+
+<h3 align="center">
+  Nick Yiwen Huang, Jackson Woodleigh<sup>*</sup>, Aaron Gokaslan<sup>*†</sup>, Xinjie Yi<sup>‡</sup>, James Tompkin
+</h3>
 
 <p align="center">
-  Nick Yiwen Huang, Jackson Woodleigh<sup>*</sup>, Aaron Gokaslan<sup>*†</sup>, Xinjie Yi<sup>‡</sup>, James Tompkin<br>
   <i>Brown University &emsp; <sup>†</sup>Modal &emsp; <sup>‡</sup>Independent &emsp; <sup>*</sup>Equal contribution</i>
 </p>
 
