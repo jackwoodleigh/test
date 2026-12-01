@@ -1,11 +1,18 @@
-# R3GAN2: Magnitude-preserving Discriminators Enable Efficient GANs
-**Official PyTorch implementation of NeurIPS 2026 paper**
+> **Branch:** You are viewing **`main`** (didactic pure-PyTorch reference). For fast multi-GPU training, switch to [`optimized`](https://github.com/brownvc/R3GAN2/tree/optimized).
 
-Nick Yiwen Huang, Jackson Woodleigh\*, Aaron Gokaslan\*†, Xinjie Yi‡, James Tompkin  
-Brown University · †Modal · ‡Independent (\*Equal contribution)
-
-[Paper](<ARXIV_OR_OPENREVIEW_URL>) · [Project Page](https://visual.cs.brown.edu/r3gan2) · [Weights](<HF_OR_RELEASE_URL>) · [Optimized Branch](https://github.com/brownvc/R3GAN2/tree/optimized)
-
+<h1 align="center">R3GAN2: Magnitude-preserving Discriminators Enable Efficient GANs</h1>
+<p align="center">
+  Nick Yiwen Huang · Jackson Woodleigh<sup>*</sup> · Aaron Gokaslan<sup>*†</sup> · Xinjie Yi<sup>‡</sup> · James Tompkin<br>
+  Brown University · <sup>†</sup>Modal · <sup>‡</sup>Independent · <sup>*</sup>Equal contribution<br>
+  <b>Official PyTorch Implementation · NeurIPS 2026</b>
+</p>
+<p align="center">
+  <a href="PAPER_URL"><img src="https://img.shields.io/badge/arXiv-XXXX.XXXXX-b31b1b"></a>
+  <a href="https://visual.cs.brown.edu/r3gan2"><img src="https://img.shields.io/badge/Project-Page-1f6feb"></a>
+  <a href="HF_URL"><img src="https://img.shields.io/badge/🤗-Weights-ffcc00"></a>
+  <a href="https://github.com/brownvc/R3GAN2/tree/optimized"><img src="https://img.shields.io/badge/branch-optimized-2ea44f"></a>
+</p>
+<p align="center"><img src="assets/fid_vs_params.png" width="640"></p>
 
 ## Branches: `main` vs `optimized`
 
@@ -21,23 +28,19 @@ This repository provides two interchangeable implementations of the same model a
 - **Checkpoint & CLI compatible:** Both branches share the same `train.py` CLI, parameter layout, optimizer state, and EMA snapshot format; checkpoints can be resumed across branches (note that FP32 vs. BF16 trunk arithmetic changes the exact numerical trajectory).
 - **Inference only?** Use `main`—generation is a single forward pass and does not need custom training kernels.
 
----
-
 ## Pretrained Models & Results
 
 All models are trained from scratch without pretrained discriminator features or guidance, and evaluated at **1 NFE** over 50k samples (mean of 5 seeds, `100–104`).
 
-| Model | Dataset | Domain | Params | TFLOPs | FID ↓ | FD<sub>DINOv2</sub> ↓ | Prec / Rec | EMA $\sigma_{\text{rel}}$ | Checkpoint |
-| --- | --- | --- | ---: | ---: | ---: | ---: | :---: | ---: | --- |
-| **R3GAN2-S** | ImageNet 256×256 | FLUX.2 AE | 17 M | 0.64\* | **2.12** | 163.9 | 0.810 / 0.557 | 8.5% | [Download](<URL>) |
-| **R3GAN2-M** | ImageNet 256×256 | FLUX.2 AE | 61 M | 0.67\* | **1.60** | 125.7 | 0.820 / 0.590 | 7.0% | [Download](<URL>) |
-| **R3GAN2-L** | ImageNet 256×256 | FLUX.2 AE | 131 M | 0.73\* | **1.52** | 115.1 | 0.818 / 0.596 | 9.5% | [Download](<URL>) |
-| **R3GAN2** | CIFAR-10 | Pixel | 17 M | 0.015 | **1.65** | — | — | 4.5% | [Download](<URL>) |
-| **R3GAN2** | FFHQ 256×256 | Pixel | 27 M | 0.18 | **2.19** | 393.1 | — | 3.0% | [Download](<URL>) |
+| Model | Dataset | Domain | Params | TFLOPs | FID ↓ | Checkpoint |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| **R3GAN2-S** | ImageNet 256×256 | FLUX.2 AE | 17 M | 0.64\* | **2.12** | [Download](<URL>) |
+| **R3GAN2-M** | ImageNet 256×256 | FLUX.2 AE | 61 M | 0.67\* | **1.60** | [Download](<URL>) |
+| **R3GAN2-L** | ImageNet 256×256 | FLUX.2 AE | 131 M | 0.73\* | **1.52** | [Download](<URL>) |
+| **R3GAN2** | CIFAR-10 | Pixel | 17 M | 0.015 | **1.65** | [Download](<URL>) |
+| **R3GAN2** | FFHQ 256×256 | Pixel | 27 M | 0.18 | **2.19** | [Download](<URL>) |
 
-\*Includes 0.62 TFLOPs for the frozen FLUX.2 AE decode (generator alone is 0.02–0.11 TFLOPs). ImageNet FID uses ADM reference statistics; FD<sub>DINOv2</sub> uses `dgm-eval`.
-
----
+\*Includes 0.62 TFLOPs for the frozen FLUX.2 AE decode (generator alone is 0.02–0.11 TFLOPs). ImageNet FID uses ADM reference statistics.
 
 ## Setup
 
@@ -62,8 +65,6 @@ export R3GAN_KERNEL_CACHE=~/.cache/r3gan/kernels   # optional cache override
 python R3GAN/kernels/prebuild.py --arch sm100      # sm80 | sm86 | sm89 | sm90 | sm100 | sm120
 ```
 
----
-
 ## Sampling
 
 ```bash
@@ -73,8 +74,6 @@ python <gen_images.py> --network=<CHECKPOINT_PKL> --seeds=0-15 --outdir=out
 
 For ImageNet-256 checkpoints, generated 32×32×32 latents are decoded with the frozen [FLUX.2 [dev] autoencoder](https://bfl.ai/blog/flux-2) (downloaded separately under its license).
 
----
-
 ## Dataset Preparation
 
 - **Pixel space (CIFAR-10, FFHQ-256):** Provide a standard StyleGAN/EDM2 image folder or `.zip` archive (with `dataset.json` for class labels) and train with `--mirror=1`.
@@ -82,8 +81,6 @@ For ImageNet-256 checkpoints, generated 32×32×32 latents are decoded with the 
   1. Encode RGB images **and** their horizontal mirrors with the FLUX.2 autoencoder into 64-channel posterior `(mean, std)` tensors (`32×32×32` latent space). Use `--mirror=0` during latent training.
   2. Package as a `.zip` dataset or the contiguous `r3gan_latent_mmap_v1` mmap directory format (`<dataset_prep_script.py>`).
   3. Pass `--latent-stats imagenet_stats.npz` (per-channel mean/std; standardized to mean `0`, std `0.5`).
-
----
 
 ## Training
 
@@ -108,8 +105,6 @@ python train.py --outdir=runs --data=/path/to/ffhq256.zip \
 - **Resuming:** Pass `--resume=1` to resume the latest run in `--outdir` in place, or `--resume=/path/to/network.pkl`.
 - **Reference compute:** ImageNet-S takes ~5 days on 4× B200; M ~4 days and L ~7 days on 8× B200; CIFAR-10 ~1 day and FFHQ ~2 days on 8× RTX PRO 6000 Blackwell.
 
----
-
 ## Post-hoc EMA & Evaluation
 
 Training saves Power EMA snapshots (`training/phema.py`), allowing post-hoc reconstruction at any averaging horizon $\sigma_{\text{rel}}$ without retraining:
@@ -119,8 +114,6 @@ Training saves Power EMA snapshots (`training/phema.py`), allowing post-hoc reco
 python <reconstruct_ema.py> --indir=runs/... --sigma-rel=0.085 --out=ema.pkl
 python <async_eval.py / calc_metrics.py> --network=ema.pkl --seeds=100-104
 ```
-
----
 
 ## Architecture & Optimization Overview
 
@@ -159,8 +152,6 @@ To run the validation suite on `optimized`:
 python tests/run_tests.py --suite cpu            # CPU-only checks
 python tests/run_tests.py --suite full --gpus 2  # full kernel, parity & DDP tests
 ```
-
----
 
 ## Licenses & External Assets
 
