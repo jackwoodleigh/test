@@ -1,6 +1,6 @@
 > **Didactic Branch:** You are viewing the pure-PyTorch didactic reference branch). For fast multi-GPU training, switch to [`optimized`](https://github.com/brownvc/R3GAN2/tree/optimized).
 
-<h1 align="center">R3GAN2: Magnitude-preserving Discriminators Enable Efficient GANs</h1>
+<h1 align="center">Magnitude-preserving Discriminators Enable Efficient GANs</h1>
 
 <h3 align="center">Official PyTorch Implementation · NeurIPS 2026</h3>
 
