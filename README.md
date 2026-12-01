@@ -6,7 +6,6 @@ Brown University · †Modal · ‡Independent (\*Equal contribution)
 
 [Paper](<ARXIV_OR_OPENREVIEW_URL>) · [Project Page](https://visual.cs.brown.edu/r3gan2) · [Weights](<HF_OR_RELEASE_URL>) · [Optimized Branch](https://github.com/brownvc/R3GAN2/tree/optimized)
 
----
 
 ## Branches: `main` vs `optimized`
 
