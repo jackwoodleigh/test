@@ -25,7 +25,6 @@ This repository provides two interchangeable implementations of the same model a
 | **Training speed** | 1× baseline | **14×–60× faster step** (up to **209× faster $R_1$** on B200) |
 
 - **Checkpoint & CLI compatible:** Both branches share the same `train.py` CLI, parameter layout, optimizer state, and EMA snapshot format; checkpoints can be resumed across branches (note that FP32 vs. BF16 trunk arithmetic changes the exact numerical trajectory).
-- **Inference only?** Use `main`—generation is a single forward pass and does not need custom training kernels.
 
 ## Pretrained Models & Results
 
