@@ -1,4 +1,4 @@
-> **Branch:** You are viewing **`main`** (didactic pure-PyTorch reference). For fast multi-GPU training, switch to [`optimized`](https://github.com/brownvc/R3GAN2/tree/optimized).
+> **Didactic Branch:** You are viewing the pure-PyTorch didactic reference branch). For fast multi-GPU training, switch to [`optimized`](https://github.com/brownvc/R3GAN2/tree/optimized).
 
 <h1 align="center">R3GAN2: Magnitude-preserving Discriminators Enable Efficient GANs</h1>
 <p align="center">
