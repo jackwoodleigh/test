@@ -1,6 +1,6 @@
-> **Didactic Branch:** You are viewing the pure-PyTorch didactic reference branch). For fast multi-GPU training, switch to [`optimized`](https://github.com/brownvc/R3GAN2/tree/optimized).
+> **Didactic Branch:** You are viewing the pure-PyTorch didactic reference branch. For fast multi-GPU training, switch to [`optimized`](https://github.com/brownvc/R3GAN2/tree/optimized).
 
-<h1 align="center">Magnitude-preserving Discriminators Enable Efficient GANs (R3GAN2) </h1>
+<h1 align="center">Magnitude-preserving Discriminators Enable Efficient GANs (R3GAN2)</h1>
 
 <h3 align="center">Official PyTorch Implementation · NeurIPS 2026</h3>
 
@@ -15,7 +15,7 @@
 <p align="center">
   <a href="PAPER_URL"><img src="https://img.shields.io/badge/arXiv-XXXX.XXXXX-b31b1b"></a>
   <a href="https://visual.cs.brown.edu/r3gan2"><img src="https://img.shields.io/badge/Project-Page-1f6feb"></a>
-  <a href="HF_URL"><img src="https://img.shields.io/badge/🤗-Weights-ffcc00"></a>
+  <a href="https://huggingface.co/collections/brownvc/r3gan2"><img src="https://img.shields.io/badge/🤗-Weights-ffcc00"></a>
   <a href="https://github.com/brownvc/R3GAN2/tree/optimized"><img src="https://img.shields.io/badge/branch-optimized-2ea44f"></a>
 </p>
 
@@ -38,11 +38,11 @@ All models are trained from scratch without pretrained discriminator features or
 
 | Model | Dataset | Domain | Params | TFLOPs | FID ↓ | Checkpoint |
 | --- | --- | --- | ---: | ---: | ---: | --- |
-| **R3GAN2-S** | ImageNet 256×256 | FLUX.2 AE | 17 M | 0.64\* | **2.12** | [Download](<URL>) |
-| **R3GAN2-M** | ImageNet 256×256 | FLUX.2 AE | 61 M | 0.67\* | **1.60** | [Download](<URL>) |
-| **R3GAN2-L** | ImageNet 256×256 | FLUX.2 AE | 131 M | 0.73\* | **1.52** | [Download](<URL>) |
-| **R3GAN2** | CIFAR-10 | Pixel | 17 M | 0.015 | **1.65** | [Download](<URL>) |
-| **R3GAN2** | FFHQ 256×256 | Pixel | 27 M | 0.18 | **2.19** | [Download](<URL>) |
+| **R3GAN2-S** | ImageNet 256×256 | FLUX.2 AE | 17 M | 0.64\* | **2.12** | [Hugging Face](https://huggingface.co/brownvc/R3GAN2-ImageNet-256x256-S) |
+| **R3GAN2-M** | ImageNet 256×256 | FLUX.2 AE | 61 M | 0.67\* | **1.60** | [Hugging Face](https://huggingface.co/brownvc/R3GAN2-ImageNet-256x256-M) |
+| **R3GAN2-L** | ImageNet 256×256 | FLUX.2 AE | 131 M | 0.73\* | **1.52** | [Hugging Face](https://huggingface.co/brownvc/R3GAN2-ImageNet-256x256-L) |
+| **R3GAN2** | CIFAR-10 | Pixel | 17 M | 0.015 | **1.65** | [Hugging Face](https://huggingface.co/brownvc/R3GAN2-CIFAR10) |
+| **R3GAN2** | FFHQ 256×256 | Pixel | 27 M | 0.18 | **2.19** | [Hugging Face](https://huggingface.co/brownvc/R3GAN2-FFHQ-256x256) |
 
 \*Includes 0.62 TFLOPs for the frozen FLUX.2 AE decode (generator alone is 0.02–0.11 TFLOPs). ImageNet FID uses ADM reference statistics.
 
