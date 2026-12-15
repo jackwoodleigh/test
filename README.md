@@ -54,8 +54,8 @@ Tested with Python 3.12, PyTorch 2.11 (`cu128`), and CUDA 12.8/12.9:
 git clone https://github.com/brownvc/R3GAN2.git
 cd R3GAN2
 pip install -r requirements.txt
-# Additional packages for full 21-metric evaluation (evaluate_checkpoint.py):
-pip install torchvision scikit-learn pytorch-fid gdown git+https://github.com/openai/CLIP.git
+# Optional: for CLIP evaluation metrics (clip_*) in evaluate_checkpoint.py
+pip install --no-build-isolation git+https://github.com/openai/CLIP.git
 ```
 
 ### CUDA/CUTLASS kernel setup (root implementation)
