@@ -1,5 +1,3 @@
-> **Didactic Branch:** You are viewing the pure-PyTorch didactic reference branch. For fast multi-GPU training, switch to [`optimized`](https://github.com/brownvc/R3GAN2/tree/optimized).
-
 <h1 align="center">Magnitude-preserving Discriminators Enable Efficient GANs (R3GAN2)</h1>
 
 <h3 align="center">Official PyTorch Implementation · NeurIPS 2026</h3>
@@ -17,21 +15,20 @@
   <a href="https://openreview.net/forum?id=fnr7DvbHE3"><img src="https://img.shields.io/badge/OpenReview-NeurIPS_2026-8c1b13"></a>
   <a href="https://visual.cs.brown.edu/r3gan2"><img src="https://img.shields.io/badge/Project-Page-1f6feb"></a>
   <a href="https://huggingface.co/collections/brownvc/r3gan2"><img src="https://img.shields.io/badge/🤗-Weights-ffcc00"></a>
-  <a href="https://github.com/brownvc/R3GAN2/tree/optimized"><img src="https://img.shields.io/badge/branch-optimized-2ea44f"></a>
 </p>
 
-## Branches: `main` vs `optimized`
+## Implementations: Optimized (Root) vs [`R3GAN2-didactic/`](R3GAN2-didactic/)
 
-This repository provides two interchangeable implementations of the same model and training recipe—a **didactic** pure-PyTorch reference on `main` (written for readability and directly following the paper) and a high-throughput backend on `optimized` for full-scale training:
+This repository provides two interchangeable implementations of the same model and training recipe—the high-throughput **optimized** backend at the repository root for full-scale training, and a **didactic** pure-PyTorch reference in [`R3GAN2-didactic/`](R3GAN2-didactic/) (written for readability and directly following the paper):
 
-| | [`main`](https://github.com/brownvc/R3GAN2/tree/main) (Didactic Reference) | [`optimized`](https://github.com/brownvc/R3GAN2/tree/optimized) (High-Throughput) |
+| | Root (`.`) — Optimized (High-Throughput) | [`R3GAN2-didactic/`](R3GAN2-didactic/) — Didactic Reference |
 | --- | --- | --- |
-| **Best for** | Understanding the method, modifying layers, ablations, inference | Full-scale training |
-| **Backend** | Clean PyTorch + autograd $R_1$ | Explicit BF16/FP32 mixed precision, explicit discriminator VJP, custom CUDA/CUTLASS kernels |
-| **GPU support** | Any PyTorch CUDA GPU | NVIDIA `sm80` (A100), `sm86` (A6000), `sm89` (L40S), `sm90` (H100), `sm100` (B200), `sm120` (RTX PRO 6000 Blackwell) |
-| **Training speed** | 1× baseline | **14×–60× faster step** (up to **209× faster $R_1$** on B200) |
+| **Best for** | Full-scale training & fast sampling | Understanding the method, modifying layers, ablations, any-GPU inference |
+| **Backend** | Explicit BF16/FP32 mixed precision, explicit discriminator VJP, custom CUDA/CUTLASS kernels | Clean PyTorch + autograd $R_1$ |
+| **GPU support** | NVIDIA `sm80` (A100), `sm86` (A6000), `sm89` (L40S), `sm90` (H100), `sm100` (B200), `sm120` (RTX PRO 6000 Blackwell) | Any PyTorch CUDA GPU |
+| **Training speed** | **14×–60× faster step** (up to **209× faster $R_1$** on B200) | 1× baseline |
 
-- **Checkpoint & CLI compatible:** Both branches share the same `train.py` CLI, parameter layout, optimizer state, and EMA snapshot format; checkpoints can be resumed across branches (note that FP32 vs. BF16 trunk arithmetic changes the exact numerical trajectory).
+- **Checkpoint & CLI compatible:** Both implementations share the same `train.py` CLI, parameter layout, optimizer state, and EMA snapshot format; checkpoints can be resumed interchangeably between the root implementation and [`R3GAN2-didactic/`](R3GAN2-didactic/) (note that FP32 vs. BF16 trunk arithmetic changes the exact numerical trajectory).
 
 ## Pretrained Models & Results
 
@@ -49,29 +46,29 @@ All models are trained from scratch without pretrained discriminator features or
 
 ## Setup
 
-### Base environment (`main` and `optimized`)
+### Base environment
 
 Tested with Python 3.12, PyTorch 2.11 (`cu128`), and CUDA 12.8/12.9:
 
 ```bash
 git clone https://github.com/brownvc/R3GAN2.git
 cd R3GAN2
-# Install PyTorch 2.11 (cu128) + torchvision, then core dependencies:
-pip install numpy scipy pillow click psutil tqdm requests tensorboard diffusers
+pip install -r requirements.txt
 # Additional packages for full 21-metric evaluation (evaluate_checkpoint.py):
-pip install scikit-learn pytorch-fid gdown git+https://github.com/openai/CLIP.git
+pip install torchvision scikit-learn pytorch-fid gdown git+https://github.com/openai/CLIP.git
 ```
 
-### Additional setup for `optimized`
+### CUDA/CUTLASS kernel setup (root implementation)
 
 ```bash
-git checkout optimized
 export CUTLASS_DIR=/path/to/cutlass                # required for custom CUTLASS kernels
 export R3GAN_KERNEL_CACHE=~/.cache/r3gan/kernels   # optional cache override
 
 # Recommended: prebuild kernels before multi-GPU training (avoids NCCL timeouts during JIT)
 python R3GAN/kernels/prebuild.py --arch sm100      # sm80 | sm86 | sm89 | sm90 | sm100 | sm120
 ```
+
+To use the pure-PyTorch reference implementation without custom kernels, run commands from [`R3GAN2-didactic/`](R3GAN2-didactic/) instead (`cd R3GAN2-didactic`).
 
 ## Sampling
 
@@ -161,13 +158,14 @@ python async_eval.py --run-dir runs/00000-... --data /path/to/imagenet256.zip \
 | Path | Description |
 | --- | --- |
 | `R3GAN/MagnitudePreservingLayers.py` | Row-wise $\ell_2$ forced weight norm, weight centering, MP-LReLU, bounded residual gains |
-| `R3GAN/Networks.py` | Symmetric ConvNet generator/discriminator, feed-forward heads, explicit D VJP (`optimized`) |
+| `R3GAN/Networks.py` | Symmetric ConvNet generator/discriminator, feed-forward heads, explicit D VJP |
 | `R3GAN/Resamplers.py` | Phase-based pixel shuffle/unshuffle resampling with binomial Nyquist-null filter |
 | `R3GAN/Trainer.py` | RpGAN loss and $R_1$/$R_2$ gradient penalties |
-| `R3GAN/kernels/` | *(`optimized` only)* CUTLASS/CUDA kernels, explicit VJP ops, `install_kernels`, `prebuild.py` |
+| `R3GAN/kernels/` | CUTLASS/CUDA kernels, explicit VJP ops, `install_kernels`, `prebuild.py` |
 | `training/` | Training loop, non-leaking augmentations, Power EMA, dataset & encoder wrappers |
+| `R3GAN2-didactic/` | Standalone pure-PyTorch didactic reference implementation (no custom CUDA/CUTLASS kernels) |
 
-### Training Throughput (`optimized` branch)
+### Training Throughput (Optimized Backend)
 
 Compute-only step time for **ImageNet-S** at effective batch size 1024 on 1× NVIDIA B200 (Table E.2; TF32 disabled):
 
@@ -185,7 +183,7 @@ from R3GAN.kernels import install_kernels
 install_kernels(G.cuda(), D.cuda())  # optional: vjp_recompute=True to lower peak memory
 ```
 
-To run the validation suite on `optimized`:
+To run the kernel validation suite:
 
 ```bash
 pytest R3GAN/kernels                                        # host/CPU checks
