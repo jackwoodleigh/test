@@ -13,7 +13,8 @@
 </p>
 
 <p align="center">
-  <a href="PAPER_URL"><img src="https://img.shields.io/badge/arXiv-XXXX.XXXXX-b31b1b"></a>
+  <a href="https://github.com/brownvc/R3GAN2/releases/download/paper/r3gan2.pdf"><img src="https://img.shields.io/badge/Paper-PDF-b31b1b"></a>
+  <a href="https://openreview.net/forum?id=fnr7DvbHE3"><img src="https://img.shields.io/badge/OpenReview-NeurIPS_2026-8c1b13"></a>
   <a href="https://visual.cs.brown.edu/r3gan2"><img src="https://img.shields.io/badge/Project-Page-1f6feb"></a>
   <a href="https://huggingface.co/collections/brownvc/r3gan2"><img src="https://img.shields.io/badge/🤗-Weights-ffcc00"></a>
   <a href="https://github.com/brownvc/R3GAN2/tree/optimized"><img src="https://img.shields.io/badge/branch-optimized-2ea44f"></a>
@@ -55,7 +56,10 @@ Tested with Python 3.12, PyTorch 2.11 (`cu128`), and CUDA 12.8/12.9:
 ```bash
 git clone https://github.com/brownvc/R3GAN2.git
 cd R3GAN2
-pip install -r <requirements.txt>
+# Install PyTorch 2.11 (cu128) + torchvision, then core dependencies:
+pip install numpy scipy pillow click psutil tqdm requests tensorboard diffusers
+# Additional packages for full 21-metric evaluation (evaluate_checkpoint.py):
+pip install scikit-learn pytorch-fid gdown git+https://github.com/openai/CLIP.git
 ```
 
 ### Additional setup for `optimized`
@@ -72,28 +76,44 @@ python R3GAN/kernels/prebuild.py --arch sm100      # sm80 | sm86 | sm89 | sm90 |
 ## Sampling
 
 ```bash
-# <Replace with exact sampling script & flags on main>
-python <gen_images.py> --network=<CHECKPOINT_PKL> --seeds=0-15 --outdir=out
+# Generate 16 images (random class per seed for conditional checkpoints)
+python generate.py --checkpoint r3gan2-imagenet256-s-3111325-0.085.pkl --seeds 0-15 --outdir out
+
+# Generate a specific class (e.g., ImageNet class 207)
+python generate.py --checkpoint r3gan2-imagenet256-s-3111325-0.085.pkl --seeds 0-7 --class 207 --outdir out
+
+# Save raw normalized latents (.npy) without loading the FLUX.2 autoencoder
+python generate.py --checkpoint r3gan2-imagenet256-s-3111325-0.085.pkl --seeds 0-99 --latents --outdir latents
 ```
 
-For ImageNet-256 checkpoints, generated 32×32×32 latents are decoded with the frozen [FLUX.2 [dev] autoencoder](https://bfl.ai/blog/flux-2) (downloaded separately under its license).
+Use `--ema-std` to select a specific EMA when a checkpoint packs several. For ImageNet-256 checkpoints, generated 32×32×32 latents are decoded with the frozen [FLUX.2 [dev] autoencoder](https://huggingface.co/black-forest-labs/FLUX.2-dev) (downloaded separately via `diffusers` under its license; set `HF_TOKEN` if needed).
 
 ## Dataset Preparation
 
-- **Pixel space (CIFAR-10, FFHQ-256):** Provide a standard StyleGAN/EDM2 image folder or `.zip` archive (with `dataset.json` for class labels) and train with `--mirror=1`.
+Use [`dataset_tool.py`](dataset_tool.py) to prepare pixel and latent datasets:
+
+- **Pixel space (CIFAR-10, FFHQ-256):** Convert into a standard StyleGAN/EDM2 image folder or `.zip` archive (with `dataset.json` for class labels) and train with `--mirror=1`:
+  ```bash
+  python dataset_tool.py convert --source=/path/to/raw_images --dest=/path/to/dataset.zip \
+      --resolution=256x256 --transform=center-crop-dhariwal
+  ```
 - **Latent space (ImageNet-256):**
-  1. Encode RGB images **and** their horizontal mirrors with the FLUX.2 autoencoder into 64-channel posterior `(mean, std)` tensors (`32×32×32` latent space). Use `--mirror=0` during latent training.
-  2. Package as a `.zip` dataset or the contiguous `r3gan_latent_mmap_v1` mmap directory format (`<dataset_prep_script.py>`).
-  3. Pass `--latent-stats imagenet_stats.npz` (per-channel mean/std; standardized to mean `0`, std `0.5`).
+  1. Convert RGB images to 256×256 (`--transform=center-crop-dhariwal`), then encode them **and** their horizontal mirrors (`--mirror`) with the FLUX.2 autoencoder into 64-channel posterior `(mean, std)` tensors (`32×32×32` latent space). Use `--mirror=0` during latent training:
+     ```bash
+     python dataset_tool.py encode --encoder=flux2 --mirror \
+         --source=/path/to/imagenet256.zip --dest=/path/to/imagenet256_flux2.zip
+     ```
+     (`train.py` accepts `.zip`/folder datasets as well as the contiguous `r3gan_latent_mmap_v1` mmap directory format.)
+  2. Pass `--latent-stats=imagenet_stats.npz` (precomputed and included in this repo; for custom datasets, recompute via `python dataset_tool.py stats --source=/path/to/latents.zip --dest=latent_stats.npz`). Latents are standardized to mean `0`, std `0.5`.
 
 ## Training
 
 Exact paper hyperparameters are built into `--preset` (see Table E.1 in the paper):
 
 ```bash
-# ImageNet 256×256 (FLUX.2 latents) — S / M / L
+# ImageNet 256×256 (FLUX.2 latents) — presets: ImageNet-S | ImageNet-M | ImageNet-L
 python train.py --outdir=runs --data=/path/to/imagenet_latents \
-    --latent-stats=imagenet_stats.npz --preset=ImageNet-1x \
+    --latent-stats=imagenet_stats.npz --preset=ImageNet-S \
     --gpus=4 --batch=4096 --cond=1 --mirror=0 --kimg=3000000
 
 # CIFAR-10 (pixel space)
@@ -111,12 +131,27 @@ python train.py --outdir=runs --data=/path/to/ffhq256.zip \
 
 ## Post-hoc EMA & Evaluation
 
-Training saves Power EMA snapshots (`training/phema.py`), allowing post-hoc reconstruction at any averaging horizon $\sigma_{\text{rel}}$ without retraining:
+Training saves Power EMA snapshots (`training/phema.py`, which provides `solve_posthoc_coefficients` for post-hoc reconstruction at any averaging horizon $\sigma_{\text{rel}}$ without retraining).
+
+**Full 21-metric checkpoint evaluation** (`evaluate_checkpoint.py` — Inception FID/KID, sFID, DINOv2 FID/KID/PRDC, CLIP FID/KID/PRDC, ADM Precision/Recall, VGG16 Precision/Recall):
 
 ```bash
-# <Replace with exact EMA reconstruction & evaluation commands>
-python <reconstruct_ema.py> --indir=runs/... --sigma-rel=0.085 --out=ema.pkl
-python <async_eval.py / calc_metrics.py> --network=ema.pkl --seeds=100-104
+# Download published reference sets (ADM & dgm-eval) and cache feature extractors
+python evaluate_checkpoint.py --download /path/to/refs
+
+# Evaluate an ImageNet-256 checkpoint over 5 fresh seeds (100–104)
+python evaluate_checkpoint.py --checkpoint r3gan2-imagenet256-s-3111325-0.085.pkl \
+    --data /path/to/imagenet256.zip \
+    --pr-real /path/to/refs/VIRTUAL_imagenet256_labeled.npz \
+    --dino-real /path/to/refs/imagenet256.zip/imagenet256/train \
+    --seed 100 --num-runs 5 --gpus 4
+```
+
+**Asynchronous training-run evaluation** (`async_eval.py` — tracks `fid50k_full`, per-stage magnitudes, and sample grids across `runs/.../snapshots/`):
+
+```bash
+python async_eval.py --run-dir runs/00000-... --data /path/to/imagenet256.zip \
+    --gpus 4 --ema-stds 0.05 0.1 0.15 0.2
 ```
 
 ## Architecture & Optimization Overview
@@ -153,22 +188,25 @@ install_kernels(G.cuda(), D.cuda())  # optional: vjp_recompute=True to lower pea
 To run the validation suite on `optimized`:
 
 ```bash
-python tests/run_tests.py --suite cpu            # CPU-only checks
-python tests/run_tests.py --suite full --gpus 2  # full kernel, parity & DDP tests
+pytest R3GAN/kernels                                        # host/CPU checks
+bash R3GAN/kernels/tests/run_all.sh                         # GPU kernel test batteries (--quick for short run)
+bash R3GAN/kernels/tests/run_sm100_release_gate.sh --gpus 2 # full release gate, parity & DDP tests (--expect-cc any for non-B200)
 ```
 
 ## Licenses & External Assets
 
 - **Code:** `<YOUR_CODE_LICENSE>` (training infrastructure builds on NVIDIA StyleGAN2-ADA / EDM2 / R3GAN; see file headers).
-- **Datasets & Autoencoder (not redistributed):** ImageNet (non-commercial research), FFHQ (CC BY-NC-SA 4.0), CIFAR-10, and the FLUX.2 [dev] autoencoder (non-commercial license).
+- **Pretrained Weights:** ImageNet models under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/); FFHQ model under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+- **Datasets & Autoencoder (not redistributed):** ImageNet (non-commercial research), FFHQ (CC BY-NC-SA 4.0), CIFAR-10, and the [FLUX.2 [dev] autoencoder](https://huggingface.co/black-forest-labs/FLUX.2-dev) (non-commercial license).
 
 ## Citation
 
 ```bibtex
-@inproceedings{huang2026r3gan2,
-  title     = {Magnitude-preserving Discriminators Enable Efficient GANs},
+@inproceedings{huang2026magnitude,
+  title     = {Magnitude-preserving Discriminators Enable Efficient {GAN}s},
   author    = {Huang, Nick Yiwen and Woodleigh, Jackson and Gokaslan, Aaron and Yi, Xinjie and Tompkin, James},
   booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
-  year      = {2026}
+  year      = {2026},
+  url       = {https://openreview.net/forum?id=fnr7DvbHE3}
 }
 ```
