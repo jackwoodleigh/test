@@ -60,8 +60,11 @@ pip install --no-build-isolation git+https://github.com/openai/CLIP.git
 
 ### CUDA/CUTLASS kernel setup (root implementation)
 
+The custom CUDA kernels require a header-only checkout of [NVIDIA CUTLASS](https://github.com/NVIDIA/cutlass) (tested with CUTLASS 4.6+ / `main` for Blackwell `sm100`/`sm120` support; no CUTLASS build step is needed):
+
 ```bash
-export CUTLASS_DIR=/path/to/cutlass                # required for custom CUTLASS kernels
+git clone --depth 1 https://github.com/NVIDIA/cutlass.git ~/cutlass-main
+export CUTLASS_DIR=~/cutlass-main                  # defaults to ~/cutlass-main if unset
 export R3GAN_KERNEL_CACHE=~/.cache/r3gan/kernels   # optional cache override
 
 # Recommended: prebuild kernels before multi-GPU training (avoids NCCL timeouts during JIT)
