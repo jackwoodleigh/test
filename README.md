@@ -24,9 +24,9 @@ This repository provides two interchangeable implementations of the same model a
 | | Root (`.`) — Optimized (High-Throughput) | [`R3GAN2-didactic/`](R3GAN2-didactic/) — Didactic Reference |
 | --- | --- | --- |
 | **Best for** | Full-scale training & fast sampling | Understanding the method, modifying layers, ablations, any-GPU inference |
-| **Backend** | Explicit BF16/FP32 mixed precision, explicit discriminator VJP, custom CUDA/CUTLASS kernels | Clean PyTorch + autograd $R_1$ |
+| **Backend** | Explicit BF16/FP32 mixed precision, explicit discriminator VJP, custom CUDA/CUTLASS kernels | Clean PyTorch + autograd gradient penalty |
 | **GPU support** | NVIDIA `sm80` (A100), `sm86` (A6000), `sm89` (L40S), `sm90` (H100), `sm100` (B200), `sm120` (RTX PRO 6000 Blackwell) | Any PyTorch CUDA GPU |
-| **Training speed** | **14×–60× faster step** (up to **209× faster $R_1$** on B200) | 1× baseline |
+| **Training speed** | **14×–60× faster step** (up to **209× faster gradient penalty** on B200) | 1× baseline |
 
 - **Checkpoint & CLI compatible:** Both implementations share the same `train.py` CLI, parameter layout, optimizer state, and EMA snapshot format; checkpoints can be resumed interchangeably between the root implementation and [`R3GAN2-didactic/`](R3GAN2-didactic/) (note that FP32 vs. BF16 trunk arithmetic changes the exact numerical trajectory).
 
