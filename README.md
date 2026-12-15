@@ -19,7 +19,7 @@
 
 ## Implementations: Optimized (Root) vs [`R3GAN2-didactic/`](R3GAN2-didactic/)
 
-This repository provides two interchangeable implementations of the same model and training recipe—the high-throughput **optimized** backend at the repository root for full-scale training, and a **didactic** pure-PyTorch reference in [`R3GAN2-didactic/`](R3GAN2-didactic/) (written for readability and directly following the paper):
+This repository provides two interchangeable implementations of the same model and training recipe: a high-throughput **optimized** backend at the repository root for full-scale training, and a **didactic** pure-PyTorch reference in [`R3GAN2-didactic/`](R3GAN2-didactic/) written for readability and directly following the paper.
 
 | | Root (`.`) — Optimized (High-Throughput) | [`R3GAN2-didactic/`](R3GAN2-didactic/) — Didactic Reference |
 | --- | --- | --- |
@@ -181,14 +181,6 @@ Speedups over naive PyTorch on the same GPU range from **14×** (RTX A6000, L40S
 ```python
 from R3GAN.kernels import install_kernels
 install_kernels(G.cuda(), D.cuda())  # optional: vjp_recompute=True to lower peak memory
-```
-
-To run the kernel validation suite:
-
-```bash
-pytest R3GAN/kernels                                        # host/CPU checks
-bash R3GAN/kernels/tests/run_all.sh                         # GPU kernel test batteries (--quick for short run)
-bash R3GAN/kernels/tests/run_sm100_release_gate.sh --gpus 2 # full release gate, parity & DDP tests (--expect-cc any for non-B200)
 ```
 
 ## Licenses & External Assets
